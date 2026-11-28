@@ -84,7 +84,7 @@ pub fn update_designer_ui(window: &MainWindow, state: &mut gcodekit5::DesignerSt
     window.set_designer_canvas_grouped_shapes_data(grouped_shapes_data);
     window.set_designer_canvas_group_bounding_box_data(
         group_bounding_box_data,
-    ));
+    );
     window.set_designer_canvas_selected_shapes_data(selected_shapes_data);
     window.set_designer_canvas_handles_data(handles_data);
 
@@ -291,7 +291,7 @@ pub fn update_designer_ui(window: &MainWindow, state: &mut gcodekit5::DesignerSt
             {
                 window.set_designer_selected_shape_text_content(
                     &text.text,
-                ));
+                );
                 window.set_designer_selected_shape_font_size(to_display_string(text.font_size as f32, system).into());
             } else {
                 window.set_designer_selected_shape_text_content("".to_string());

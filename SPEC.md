@@ -1968,6 +1968,12 @@ See [FIRMWARE_CAPABILITIES_DATABASE.md](docs/FIRMWARE_CAPABILITIES_DATABASE.md) 
 **Last Updated**: 2024-10-21
 **Next Review**: Upon completion of Phase 1 implementation
 
+## Designer object visibility
+
+- The Objects panel provides a per-object eye button. Visibility is persisted
+  with the design and affects the canvas, not toolpath or G-code generation.
+- Designs without visibility data open with all objects visible.
+
 ## Designer UI Updates (November 2025)
 
 ### SVG Canvas Rendering
