@@ -77,12 +77,6 @@
       "roller_diameter": 10.16
     },
     {
-      "id": "ansi_50",
-      "name": "ANSI 50 (5/8\" - 15.875 mm)",
-      "pitch": 15.875,
-      "roller_diameter": 10.16
-    },
-    {
       "id": "iso_12b",
       "name": "ISO 12B (3/4\" - 19.05 mm)",
       "pitch": 19.05,
@@ -93,6 +87,12 @@
       "name": "ANSI 60 (3/4\" - 19.05 mm)",
       "pitch": 19.05,
       "roller_diameter": 11.91
+    },
+    {
+      "id": "iso_16b",
+      "name": "ISO 16B (1\" - 25.4 mm)",
+      "pitch": 25.4,
+      "roller_diameter": 15.88
     }
   ],
   "timing_pulleys": [
