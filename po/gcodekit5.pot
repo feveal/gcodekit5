@@ -2984,3 +2984,15 @@ msgstr ""
 msgid "Maintenance"
 msgstr ""
 
+
+msgid "Hole Diameter:"
+msgstr ""
+
+msgid "Chain Standard:"
+msgstr ""
+
+msgid "Belt Profile:"
+msgstr ""
+
+msgid "Standard"
+msgstr ""

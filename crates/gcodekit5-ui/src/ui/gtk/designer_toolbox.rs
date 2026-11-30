@@ -34,8 +34,8 @@ pub enum DesignerTool {
     Pan = 7,
     Triangle = 8,
     Polygon = 9,
-    Gear = 10,
-    Sprocket = 11,
+//    Gear = 10,
+//    Sprocket = 11,
 }
 
 impl DesignerTool {
@@ -51,8 +51,8 @@ impl DesignerTool {
             DesignerTool::Pan => t!("Pan"),
             DesignerTool::Triangle => t!("Triangle"),
             DesignerTool::Polygon => t!("Polygon"),
-            DesignerTool::Gear => t!("Gear"),
-            DesignerTool::Sprocket => t!("Sprocket"),
+//            DesignerTool::Gear => t!("Gear"),
+//            DesignerTool::Sprocket => t!("Sprocket"),
         }
     }
 
@@ -68,8 +68,8 @@ impl DesignerTool {
             DesignerTool::Pan => "grab.svg",
             DesignerTool::Triangle => "triangle.svg",
             DesignerTool::Polygon => "poligon.svg",
-            DesignerTool::Gear => "gear.svg",
-            DesignerTool::Sprocket => "sprocket.svg",
+//            DesignerTool::Gear => "gear.svg",
+//            DesignerTool::Sprocket => "sprocket.svg",
         }
     }
 
@@ -85,8 +85,8 @@ impl DesignerTool {
             DesignerTool::Pan => t!("Pan (Space)"),
             DesignerTool::Triangle => t!("Triangle"),
             DesignerTool::Polygon => t!("Polygon"),
-            DesignerTool::Gear => t!("Gear"),
-            DesignerTool::Sprocket => t!("Sprocket"),
+//            DesignerTool::Gear => t!("Gear"),
+//            DesignerTool::Sprocket => t!("Sprocket"),
         }
     }
 }
@@ -206,7 +206,6 @@ impl DesignerToolbox {
 
         let tools = vec![
             DesignerTool::Select,
-            DesignerTool::Pan,
             DesignerTool::Rectangle,
             DesignerTool::Circle,
             DesignerTool::Line,
@@ -215,8 +214,6 @@ impl DesignerToolbox {
             DesignerTool::Polygon,
             DesignerTool::Polyline,
             DesignerTool::Text,
-            DesignerTool::Gear,
-            DesignerTool::Sprocket,
         ];
 
         let grid = gtk4::Grid::builder()
@@ -796,13 +793,7 @@ impl DesignerToolbox {
 
         scrolled.set_child(Some(&content_box));
         main_container.append(&scrolled);
-        /*
-                // Add separator
-                let separator = gtk4::Separator::new(Orientation::Horizontal);
-                separator.set_margin_top(10);
-                separator.set_margin_bottom(10);
-                main_container.append(&separator);
-        */
+
         Rc::new(Self {
             widget: main_container,
             current_tool,

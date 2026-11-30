@@ -3067,3 +3067,15 @@ msgstr "Calculadoras"
 
 msgid "Maintenance"
 msgstr "Mantenimiento"
+
+msgid "Hole Diameter:"
+msgstr "Diámetro del agujero:"
+
+msgid "Chain Standard:"
+msgstr "Norma de cadena:"
+
+msgid "Belt Profile:"
+msgstr "Perfil de correa:"
+
+msgid "Standard"
+msgstr "Estándar"

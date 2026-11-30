@@ -3066,3 +3066,15 @@ msgstr "Taschenrechner"
 
 msgid "Maintenance"
 msgstr "Wartung"
+
+msgid "Hole Diameter:"
+msgstr "Lochdurchmesser:"
+
+msgid "Chain Standard:"
+msgstr "Kettenstandard:"
+
+msgid "Belt Profile:"
+msgstr "Riemenprofil:"
+
+msgid "Standard"
+msgstr "Standard"

@@ -3061,3 +3061,15 @@ msgstr "Calculadoras"
 
 msgid "Maintenance"
 msgstr "Manutenção"
+
+msgid "Hole Diameter:"
+msgstr "Diâmetro do furo:"
+
+msgid "Chain Standard:"
+msgstr "Padrão da corrente:"
+
+msgid "Belt Profile:"
+msgstr "Perfil da correia:"
+
+msgid "Standard"
+msgstr "Padrão"

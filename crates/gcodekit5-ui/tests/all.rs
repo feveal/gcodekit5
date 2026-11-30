@@ -80,6 +80,8 @@ mod test_machine_busy_guard;
 mod test_materials_manager_backend;
 #[path = "test_report_units.rs"]
 mod test_report_units;
+#[path = "test_timing_pulley_diameter.rs"]
+mod test_timing_pulley_diameter;
 #[path = "test_tools_manager_backend.rs"]
 mod test_tools_manager_backend;
 #[path = "test_translation_catalogs.rs"]

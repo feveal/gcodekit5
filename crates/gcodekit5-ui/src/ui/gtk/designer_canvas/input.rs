@@ -1498,44 +1498,7 @@ impl DesignerCanvas {
                         None
                     }
                 }
-                DesignerTool::Gear => {
-                    let cx = (start.0 + end.0) / 2.0;
-                    let cy = (start.1 + end.1) / 2.0;
-                    let width = (end.0 - start.0).abs();
-                    let height = (end.1 - start.1).abs();
-                    let radius = width.min(height) / 2.0;
 
-                    if radius > 1.0 {
-                        // Default to module 2.0, 20 teeth
-                        Some(Shape::Gear(gcodekit5_designer::model::DesignGear::new(
-                            Point::new(cx, cy),
-                            2.0,
-                            20,
-                        )))
-                    } else {
-                        None
-                    }
-                }
-                DesignerTool::Sprocket => {
-                    let cx = (start.0 + end.0) / 2.0;
-                    let cy = (start.1 + end.1) / 2.0;
-                    let width = (end.0 - start.0).abs();
-                    let height = (end.1 - start.1).abs();
-                    let radius = width.min(height) / 2.0;
-
-                    if radius > 1.0 {
-                        // Default to 12.7mm pitch (ANSI 40), 15 teeth
-                        Some(Shape::Sprocket(
-                            gcodekit5_designer::model::DesignSprocket::new(
-                                Point::new(cx, cy),
-                                12.7,
-                                15,
-                            ),
-                        ))
-                    } else {
-                        None
-                    }
-                }
                 _ => None,
             };
 

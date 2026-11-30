@@ -341,9 +341,7 @@ impl DesignerCanvas {
                 | DesignerTool::Ellipse
                 | DesignerTool::Triangle
                 | DesignerTool::Polygon
-                | DesignerTool::Polyline
-                | DesignerTool::Gear
-                | DesignerTool::Sprocket => widget_motion.set_cursor_from_name(Some("pencil")),
+                | DesignerTool::Polyline => widget_motion.set_cursor_from_name(Some("pencil")),
             }
 
             widget_motion.queue_draw();
