@@ -3078,3 +3078,6 @@ msgstr "Riemenprofil:"
 
 msgid "Standard"
 msgstr "Standard"
+
+msgid "Middle-click and drag - Pan"
+msgstr "Mittlere Maustaste klicken und ziehen – Bildausschnitt"

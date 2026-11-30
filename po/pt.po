@@ -3073,3 +3073,6 @@ msgstr "Perfil da correia:"
 
 msgid "Standard"
 msgstr "Padrão"
+
+msgid "Middle-click and drag - Pan"
+msgstr "Clique no botão do meio e arraste - Enquadramento"

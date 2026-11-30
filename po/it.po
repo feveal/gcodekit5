@@ -3079,3 +3079,6 @@ msgstr "Profilo cinghia:"
 
 msgid "Standard"
 msgstr "Standard"
+
+msgid "Middle-click and drag - Pan"
+msgstr "Fai clic sul pulsante centrale e trascina - Inquadratura"

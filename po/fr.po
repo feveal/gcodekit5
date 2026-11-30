@@ -3088,3 +3088,6 @@ msgstr "Profil de courroie :"
 
 msgid "Standard"
 msgstr "Standard"
+
+msgid "Middle-click and drag - Pan"
+msgstr "Clic du milieu et glisser - Cadrage"
