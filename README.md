@@ -4,13 +4,20 @@ A modern, cross-platform G-Code sender for Laser and CNC machine controller writ
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE-MIT)
 [![License: APACHE](https://img.shields.io/badge/license-apache-blue.svg)](LICENSE-APACHE)
-[![Version](https://img.shields.io/badge/Version-1.1.0--beta.1-brightgreen.svg)](CHANGELOG.md)
+[![Version](https://img.shields.io/badge/Version-1.0.0-brightgreen.svg)](CHANGELOG.md)
 
 ## Overview
 
 GCodeKit5 is a Rust-based CNC machine controller providing a modern alternative to Universal G-Code Sender. It supports multiple controller firmware types including GRBL, grblHAL, TinyG, g2core, Smoothieware, and FluidNC through a unified, intuitive interface built with the GTK4 UI framework.
 
 <img src="crates/gcodekit5-ui/resources/help_images/designer.png" alt="Designer" width="800">
+
+## What's new in 1.0.0
+- **Path editing:** Divide a path at an existing vertex or join selected paths at matching endpoints within 0.1 mm. Both operations support undo and redo.
+- **Parametric shapes:** Create gears, sprockets and timing pulleys from standard specifications using Fast Shapes.
+- **Object visibility:** Hide or show objects in the Designer without removing them from G-code generation.
+- **Navigation:** Designer and Visualizer share pointer-centred wheel zoom and middle-button panning; the Visualizer also offers 2D and 3D views.
+- **CNC tool offsets:** Select center, internal or external tool positioning and preview the offset in the Designer.
 
 ## New version tested on Linux (Kubuntu 26.04) with improvements to the Designer module
 - Now you can: correctly import DXF and SVG files
@@ -610,9 +617,9 @@ You may choose either license for your use of this software.
 
 ## Project Status
 
-  - **Current Version**: 1.2.0-beta.2a
+  - **Current Version**: 1.0.0
   - **Status**: Active Development
-  - **Stability**: Beta
+  - **Stability**: Stable
 
 ## Updates
 
