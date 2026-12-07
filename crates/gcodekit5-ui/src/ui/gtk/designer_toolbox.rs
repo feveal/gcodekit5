@@ -283,17 +283,10 @@ impl DesignerToolbox {
             });
         }
 
-        // Fast Shapes Section
-        let fast_shapes_label = Label::new(Some(&t!("Fast Shapes")));
-        fast_shapes_label.add_css_class("caption");
-        fast_shapes_label.set_halign(Align::Start);
-        fast_shapes_label.set_margin_top(10);
-        fast_shapes_label.set_margin_bottom(4);
-        content_box.append(&fast_shapes_label);
-
+        // Library Section
         let fast_shapes_btn = Button::with_label(&t!("Library"));
-        fast_shapes_btn.add_css_class("designer-compact-button");
-        fast_shapes_btn.set_halign(Align::Start);
+        fast_shapes_btn.add_css_class("designer-button");
+        fast_shapes_btn.set_halign(Align::Fill);
         fast_shapes_btn.set_margin_start(5);
         fast_shapes_btn.set_margin_end(5);
         fast_shapes_btn.set_margin_bottom(5);
@@ -316,77 +309,104 @@ impl DesignerToolbox {
         #[allow(clippy::type_complexity)]
         let tool_settings_changed: Shared<Option<Rc<dyn Fn()>>> = shared(None);
 
-        // ===== ADD SELECTOR LASER/CNC =====
-        // 1. Crear el Frame (contenedor con borde y título)
-        let mode_frame = Frame::new(Some(&t!("Machine Mode"))); // Contenedor del tipo de máquina
-        mode_frame.set_halign(Align::Start);
-        mode_frame.set_width_request(section_width);
-        mode_frame.set_margin_top(5);
-        mode_frame.set_margin_bottom(5);
+        // ===== SECCIÓN 2x2: MODO MÁQUINA Y CONFIGURACIÓN =====
+        let settings_frame = Frame::new(None);
+        settings_frame.set_halign(Align::Start);
+        settings_frame.set_width_request(section_width);
+        settings_frame.set_margin_top(5);
+        settings_frame.set_margin_bottom(5);
 
-        let mode_box = Box::new(Orientation::Vertical, 5);
-        mode_box.set_margin_start(5);
-        mode_box.set_margin_end(5);
-        mode_box.set_margin_top(5);
-        mode_box.set_margin_bottom(5);
+        let settings_grid = Grid::builder()
+            .row_spacing(6)
+            .column_spacing(6)
+            .halign(Align::Center)
+            .margin_top(6)
+            .margin_bottom(6)
+            .margin_start(5)
+            .margin_end(5)
+            .build();
 
-        // 3. Crear los botones (CheckButton)
-        let laser_radio = gtk4::CheckButton::with_label(&t!("Laser 2D"));
-        let cnc_radio = gtk4::CheckButton::with_label(&t!("CNC 3D"));
 
-        // 4. Agrupar los botones (para que funcionen como radio buttons)
-        let radio_group = laser_radio.clone();
-        cnc_radio.set_group(Some(&radio_group));
+        // 1. Botones Toggle para Laser 2D y CNC 3D (Columna 0)
+        let laser_btn = gtk4::ToggleButton::new();
+        laser_btn.add_css_class("designer-icon-button");
+        let laser_label = t!("Laser 2D");
+        laser_btn.set_tooltip_text(Some(&laser_label));
+        laser_btn.update_property(&[gtk4::accessible::Property::Label(&laser_label)]);
+        laser_btn.set_child(Some(&settings_icon("/com/gcodekit5/icons/laser_machine.svg")));
 
-        // 5. Configurar el estado inicial de los botones según el estado actual
+        let cnc_btn = gtk4::ToggleButton::new();
+        cnc_btn.add_css_class("designer-icon-button");
+        let cnc_label = t!("CNC 3D");
+        cnc_btn.set_tooltip_text(Some(&cnc_label));
+        cnc_btn.update_property(&[gtk4::accessible::Property::Label(&cnc_label)]);
+        cnc_btn.set_child(Some(&settings_icon("/com/gcodekit5/icons/cnc_machine.svg")));
+
+        // Agrupar para comportamiento exclusivo (radio button)
+        cnc_btn.set_group(Some(&laser_btn));
+
+        // Estado inicial y clase visual
         let current_mode = state.borrow().machine_mode();
-        laser_radio.set_active(current_mode == MachineMode::Laser2D);
-        cnc_radio.set_active(current_mode == MachineMode::Cnc3D);
+        laser_btn.set_active(current_mode == MachineMode::Laser2D);
+        cnc_btn.set_active(current_mode == MachineMode::Cnc3D);
+        if current_mode == MachineMode::Laser2D {
+            laser_btn.add_css_class("selected-tool");
+        } else {
+            cnc_btn.add_css_class("selected-tool");
+        }
 
-        // 6. Conectar eventos: qué pasa cuando se hace clic en "Laser 2D"
-        let state_laser = state.clone();
-        let refresh_cb = refresh_callbacks.clone();
-        laser_radio.connect_toggled(move |rb| {
-            if rb.is_active() {
-                state_laser
-                    .borrow_mut()
-                    .set_machine_mode(MachineMode::Laser2D);
-
-                for callback in refresh_cb.borrow().iter() {
-                    callback();
+        // Eventos al pulsar Laser 2D
+        {
+            let state_laser = state.clone();
+            let refresh_cb = refresh_callbacks.clone();
+            laser_btn.connect_toggled(move |tb| {
+                if tb.is_active() {
+                    tb.add_css_class("selected-tool");
+                    state_laser
+                        .borrow_mut()
+                        .set_machine_mode(MachineMode::Laser2D);
+                    for callback in refresh_cb.borrow().iter() {
+                        callback();
+                    }
+                } else {
+                    tb.remove_css_class("selected-tool");
                 }
-            }
-        });
+            });
+        }
 
-        // 7. Conectar eventos: qué pasa cuando se hace clic en "CNC 3D"
-        let state_cnc = state.clone();
-        let refresh_cb = refresh_callbacks.clone();
-        cnc_radio.connect_toggled(move |rb| {
-            if rb.is_active() {
-                state_cnc.borrow_mut().set_machine_mode(MachineMode::Cnc3D);
-
-                for callback in refresh_cb.borrow().iter() {
-                    callback();
+        // Eventos al pulsar CNC 3D
+        {
+            let state_cnc = state.clone();
+            let refresh_cb = refresh_callbacks.clone();
+            cnc_btn.connect_toggled(move |tb| {
+                if tb.is_active() {
+                    tb.add_css_class("selected-tool");
+                    state_cnc.borrow_mut().set_machine_mode(MachineMode::Cnc3D);
+                    for callback in refresh_cb.borrow().iter() {
+                        callback();
+                    }
+                } else {
+                    tb.remove_css_class("selected-tool");
                 }
-            }
-        });
+            });
+        }
 
-        // 8. Sincronizar los botones con cambios externos al estado
+        // Sincronizar con cambios externos
         {
             let state_mode = state.clone();
-            let laser_radio_refresh = laser_radio.clone();
-            let cnc_radio_refresh = cnc_radio.clone();
+            let laser_refresh = laser_btn.clone();
+            let cnc_refresh = cnc_btn.clone();
 
             let update_mode_buttons = Rc::new(move || {
                 let mode = state_mode.borrow().machine_mode();
                 let laser_active = mode == MachineMode::Laser2D;
                 let cnc_active = mode == MachineMode::Cnc3D;
 
-                if laser_radio_refresh.is_active() != laser_active {
-                    laser_radio_refresh.set_active(laser_active);
+                if laser_refresh.is_active() != laser_active {
+                    laser_refresh.set_active(laser_active);
                 }
-                if cnc_radio_refresh.is_active() != cnc_active {
-                    cnc_radio_refresh.set_active(cnc_active);
+                if cnc_refresh.is_active() != cnc_active {
+                    cnc_refresh.set_active(cnc_active);
                 }
             });
 
@@ -396,28 +416,7 @@ impl DesignerToolbox {
             update_mode_buttons();
         }
 
-        // 9. Añadir el frame al contenedor principal
-        content_box.append(&mode_frame);
-        // 10. Añadir los botones al box
-        mode_box.append(&laser_radio);
-        mode_box.append(&cnc_radio);
-        // 11. Establecer el box como hijo del frame
-        mode_frame.set_child(Some(&mode_box));
-
-        // Frame de botones de configuración
-        let mode_frame = Frame::new(None);
-        mode_frame.set_halign(Align::Start);
-        mode_frame.set_width_request(section_width);
-        mode_frame.set_margin_top(5);
-        mode_frame.set_margin_bottom(5);
-
-        let mode_box = Box::new(Orientation::Vertical, 5);
-        mode_box.set_margin_start(5);
-        mode_box.set_margin_end(5);
-        mode_box.set_margin_top(5);
-        mode_box.set_margin_bottom(5);
-
-        // Tool Settings - creamos el settings_box principal
+        // Unidades actuales
         let current_units = thread_safe(
             settings_controller
                 .persistence
@@ -427,7 +426,7 @@ impl DesignerToolbox {
                 .measurement_system,
         );
 
-        // Tool Settings popup button
+        // 2. Botón Tool Settings (Columna 1, Fila 0)
         let tool_settings_btn = Button::new();
         tool_settings_btn.add_css_class("designer-icon-button");
         let tool_settings_label = t!("Tool Settings");
@@ -435,10 +434,6 @@ impl DesignerToolbox {
         tool_settings_btn
             .update_property(&[gtk4::accessible::Property::Label(&tool_settings_label)]);
         tool_settings_btn.set_child(Some(&settings_icon("/com/gcodekit5/icons/tool_set.svg")));
-        tool_settings_btn.set_halign(Align::Start);
-        tool_settings_btn.set_margin_top(6);
-        tool_settings_btn.set_margin_start(5);
-        tool_settings_btn.set_margin_end(5);
 
         // Show the tool settings dialog (built once, then reused)
         {
@@ -448,8 +443,6 @@ impl DesignerToolbox {
             let refresh_callbacks_dialog = refresh_callbacks.clone();
             let tool_settings_changed_dialog = tool_settings_changed.clone();
             let btn = tool_settings_btn.clone();
-            // Built on first use and shown again afterwards: building it per click
-            // leaked a window, its callbacks and its settings listeners each time.
             let dialog_cell: Rc<std::cell::RefCell<Option<DialogWindow>>> =
                 Rc::new(std::cell::RefCell::new(None));
 
@@ -466,7 +459,6 @@ impl DesignerToolbox {
                     ))
                 });
                 if let Some((dialog, false)) = built {
-                    // Show the current machine mode and units.
                     let callbacks: Vec<Rc<dyn Fn()>> = refresh_callbacks_dialog.borrow().clone();
                     for callback in callbacks {
                         callback();
@@ -476,7 +468,7 @@ impl DesignerToolbox {
             });
         }
 
-        // Stock Settings
+        // Stock Settings UI
         let stock_box = Box::new(Orientation::Vertical, 8);
         stock_box.set_margin_start(8);
         stock_box.set_margin_end(8);
@@ -517,8 +509,6 @@ impl DesignerToolbox {
                 stock_grid.attach(&entry, 1, row, 1, 1);
                 stock_grid.attach(&units_label, 2, row, 1, 1);
 
-                // Set while the entry is filled from the model, so its `changed`
-                // handler does not write the rounded display value back.
                 let updating = Rc::new(Cell::new(false));
                 let update_display = {
                     let entry = entry.clone();
@@ -565,7 +555,6 @@ impl DesignerToolbox {
                         }
                     });
                 }
-
                 {
                     let update_display = update_display.clone();
                     let current_units = current_units.clone();
@@ -584,11 +573,9 @@ impl DesignerToolbox {
                         }
                     });
                 }
-
                 entry
             }
         };
-
         // Stock dimensions
         {
             let state_getter = state.clone();
@@ -614,7 +601,6 @@ impl DesignerToolbox {
                 t!("Stock material width"),
             );
         }
-
         {
             let state_getter = state.clone();
             let getter = Rc::new(move || {
@@ -639,7 +625,6 @@ impl DesignerToolbox {
                 t!("Stock material height"),
             );
         }
-
         {
             let state_getter = state.clone();
             let getter = Rc::new(move || {
@@ -667,7 +652,6 @@ impl DesignerToolbox {
                 t!("Stock material thickness"),
             );
         }
-
         {
             let state_getter = state.clone();
             let getter = Rc::new(move || {
@@ -693,7 +677,6 @@ impl DesignerToolbox {
                 t!("Safe height above stock for rapid moves"),
             );
         }
-
         {
             let state_getter = state.clone();
             let getter = Rc::new(move || {
@@ -710,7 +693,7 @@ impl DesignerToolbox {
             });
             create_stock_setting(t!("Step Down"), getter, setter, t!("Depth per pass"));
         }
-
+        // 3. Botón Stock Settings (Columna 1, Fila 1)
         let stock_settings_btn = Button::new();
         stock_settings_btn.add_css_class("designer-icon-button");
         let stock_settings_label = t!("Stock Settings");
@@ -718,11 +701,6 @@ impl DesignerToolbox {
         stock_settings_btn
             .update_property(&[gtk4::accessible::Property::Label(&stock_settings_label)]);
         stock_settings_btn.set_child(Some(&settings_icon("/com/gcodekit5/icons/stock_mat.svg")));
-        stock_settings_btn.set_halign(Align::Start);
-        stock_settings_btn.set_margin_top(6);
-        stock_settings_btn.set_margin_start(5);
-        stock_settings_btn.set_margin_end(5);
-
         {
             let state_mode = state.clone();
             let stock_settings_btn_mode = stock_settings_btn.clone();
@@ -730,33 +708,27 @@ impl DesignerToolbox {
                 let is_cnc_mode = state_mode.borrow().machine_mode() == MachineMode::Cnc3D;
                 stock_settings_btn_mode.set_sensitive(is_cnc_mode);
             });
-
             refresh_callbacks
                 .borrow_mut()
                 .push(update_stock_settings_btn.clone());
             update_stock_settings_btn();
         }
-
         let stock_settings_dialog = DialogWindow::new(&t!("Stock Settings"), true);
         stock_settings_dialog.set_default_size(520, 520);
         stock_settings_dialog.add_button(&t!("Close"), ResponseType::Close);
         stock_settings_dialog.connect_response(|d, _| d.hide());
-
         let stock_dialog_content = Box::new(Orientation::Vertical, 12);
         stock_dialog_content.set_margin_start(12);
         stock_dialog_content.set_margin_end(12);
         stock_dialog_content.set_margin_top(12);
         stock_dialog_content.set_margin_bottom(12);
-
         let stock_header = Label::new(Some(&t!("Stock Settings")));
         stock_header.add_css_class("title-3");
         stock_header.set_halign(Align::Start);
         stock_dialog_content.append(&stock_header);
-
         let stock_frame = Frame::new(Some(&t!("Stock Parameters")));
         stock_frame.set_child(Some(&stock_box));
         stock_dialog_content.append(&stock_frame);
-
         let stock_scroller = ScrolledWindow::builder()
             .hscrollbar_policy(PolicyType::Never)
             .vscrollbar_policy(PolicyType::Automatic)
@@ -765,7 +737,6 @@ impl DesignerToolbox {
             .child(&stock_dialog_content)
             .build();
         stock_settings_dialog.content_area().append(&stock_scroller);
-
         {
             let dlg = stock_settings_dialog.clone();
             let btn = stock_settings_btn.clone();
@@ -778,24 +749,19 @@ impl DesignerToolbox {
                 dlg.present();
             });
         }
-
-        // 9. Añadir el frame al contenedor principal
-        content_box.append(&mode_frame);
-
-        // 10. Añadir los botones al box
-        mode_box.append(&tool_settings_btn);
-        mode_box.append(&stock_settings_btn);
-
-        // 11. Establecer el box como hijo del frame
-        mode_frame.set_child(Some(&mode_box));
-
+        // 4. Colocar los 4 botones en la rejilla 2x2
+        settings_grid.attach(&laser_btn, 0, 0, 1, 1);
+        settings_grid.attach(&cnc_btn, 0, 1, 1, 1);
+        settings_grid.attach(&tool_settings_btn, 1, 0, 1, 1);
+        settings_grid.attach(&stock_settings_btn, 1, 1, 1, 1);
+        settings_frame.set_child(Some(&settings_grid));
+        content_box.append(&settings_frame);
         // 1. Crear el Frame de Gcode y Frame
         let mode_frame = Frame::new(None); // Contenedor de G-code
         mode_frame.set_halign(Align::Start);
         mode_frame.set_width_request(section_width);
         mode_frame.set_margin_top(5);
         mode_frame.set_margin_bottom(5);
-
         let mode_box = Box::new(Orientation::Vertical, 5);
         mode_box.set_margin_start(5);
         mode_box.set_margin_end(5);
