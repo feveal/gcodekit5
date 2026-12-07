@@ -10,6 +10,8 @@ En el modo Láser 2D no existe la coordenada Z por lo que está inhabilitada. Es
 
 En la esquina superior izquierda se encuentra el panel de herramientas de selección y dibujo. Con ellas se pueden crear rectángulos, círculos, lineas, elipses, triángulos, polígonos, polilineas (cerradas o abiertas) y Texto. Cada una de estas pormas tienen sus propiedades específicas en el panel Inspector de la derecha.
 
+La sección Visualización controla la rejilla y su espaciado, además del ajuste del cursor y su umbral. Al pasar el puntero sobre el control del umbral se muestra su unidad; los valores usan el sistema de unidades configurado.
+
 También se pueden crear **"Formas rápidas"** y entre ellas se encuentran; Engranajes, Piñones y Poleas de correa. Estas formas tienen sus propiedades según Norma en el panel, en tamaño, forma de diente, número de dientes y diámetro de agujero. Si el valor del diámetro de agujero es "0" no se dibuja agujero. 
 Si estas formas Standard se modifican mediante los pinzamientos, sus dimensiones ya no se corresponden con el estandar por lo que se desmarca la casilla de "Estandar" y se deshabilita la opción de modificar mediante el panel. Si se marca de nuevo la casilla "Estandar" la forma recupera los valores Estandar.
 
@@ -35,7 +37,7 @@ Si estas formas Standard se modifican mediante los pinzamientos, sus dimensiones
 ## Propiedades globales
   <img src="../../help_images/global_properties.png" alt="Propiedades Globales" width="600">
 
-Pulsando el botón "Configuración de Herramienta" se abre la ventana para la configuración Global de trabajo. Esta Configuración se utilizará para todos los objetos vectoriales que tengan marcado el CheckBox "Usar Valores Globales" en las propiedades de objeto "Configuración Láser (Objeto)"
+Pulsando el icono "Configuración de herramienta" se abre la ventana para la configuración Global de trabajo. Al pasar el puntero sobre los iconos de configuración del panel izquierdo se muestran sus descripciones. Esta Configuración se utilizará para todos los objetos vectoriales que tengan marcado el CheckBox "Usar Valores Globales" en las propiedades de objeto "Configuración Láser (Objeto)"
 
 ---
 ## Panel de Propiedades individuales de objeto

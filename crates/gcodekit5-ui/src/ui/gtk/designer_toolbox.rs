@@ -156,13 +156,33 @@ pub fn build_once<T: Clone>(
     Some((value, true))
 }
 
+fn settings_icon(path: &str) -> gtk4::Widget {
+    let size = 48;
+    let image: gtk4::Widget =
+        match gtk4::gdk_pixbuf::Pixbuf::from_resource_at_scale(path, size, size, true) {
+            Ok(pixbuf) => {
+                let picture =
+                    gtk4::Picture::for_paintable(&gtk4::gdk::Texture::for_pixbuf(&pixbuf));
+                picture.set_content_fit(gtk4::ContentFit::ScaleDown);
+                picture.upcast()
+            }
+            Err(error) => {
+                tracing::error!(%path, %error, "Failed to load designer settings icon");
+                let fallback = Image::from_icon_name("image-missing");
+                fallback.set_pixel_size(size);
+                fallback.upcast()
+            }
+        };
+    image.set_size_request(size, size);
+    image
+}
+
 impl DesignerToolbox {
     pub fn new(
         state: Shared<DesignerState>,
         settings_controller: Rc<SettingsController>,
     ) -> Rc<Self> {
         let main_container = Box::new(Orientation::Vertical, 0);
-        main_container.set_width_request(160);
         main_container.set_hexpand(true);
         main_container.add_css_class("designer-toolbox");
         main_container.set_margin_top(5);
@@ -204,15 +224,18 @@ impl DesignerToolbox {
             DesignerTool::Text,
         ];
 
+        let tool_size = 40;
+        let tool_spacing = 2;
+        let section_width = 3 * tool_size + 2 * tool_spacing;
         let grid = gtk4::Grid::builder()
-            .column_spacing(2)
-            .row_spacing(2)
-            .halign(Align::Center)
+            .column_spacing(tool_spacing)
+            .row_spacing(tool_spacing)
+            .halign(Align::Start)
             .build();
 
         for (i, tool) in tools.iter().enumerate() {
             let btn = Button::new();
-            btn.set_size_request(40, 40);
+            btn.set_size_request(tool_size, tool_size);
             btn.set_halign(Align::Center);
             let tooltip = tool.tooltip_with_hint();
             btn.set_tooltip_text(Some(&tooltip));
@@ -224,7 +247,7 @@ impl DesignerToolbox {
             } else {
                 Image::from_icon_name(icon_name)
             };
-            icon.set_pixel_size(20);
+            icon.set_pixel_size(24); // Size tools icons
             btn.set_child(Some(&icon));
 
             buttons.push(btn.clone());
@@ -268,7 +291,9 @@ impl DesignerToolbox {
         fast_shapes_label.set_margin_bottom(4);
         content_box.append(&fast_shapes_label);
 
-        let fast_shapes_btn = Button::with_label(&t!("Shape Gallery…"));
+        let fast_shapes_btn = Button::with_label(&t!("Library"));
+        fast_shapes_btn.add_css_class("designer-compact-button");
+        fast_shapes_btn.set_halign(Align::Start);
         fast_shapes_btn.set_margin_start(5);
         fast_shapes_btn.set_margin_end(5);
         fast_shapes_btn.set_margin_bottom(5);
@@ -294,11 +319,12 @@ impl DesignerToolbox {
         // ===== ADD SELECTOR LASER/CNC =====
         // 1. Crear el Frame (contenedor con borde y título)
         let mode_frame = Frame::new(Some(&t!("Machine Mode"))); // Contenedor del tipo de máquina
+        mode_frame.set_halign(Align::Start);
+        mode_frame.set_width_request(section_width);
         mode_frame.set_margin_top(5);
         mode_frame.set_margin_bottom(5);
 
-        // 2. Crear el Box horizontal (para poner los botones en fila)
-        let mode_box = Box::new(Orientation::Horizontal, 5); // Box interno Horizontal
+        let mode_box = Box::new(Orientation::Vertical, 5);
         mode_box.set_margin_start(5);
         mode_box.set_margin_end(5);
         mode_box.set_margin_top(5);
@@ -380,6 +406,8 @@ impl DesignerToolbox {
 
         // Frame de botones de configuración
         let mode_frame = Frame::new(None);
+        mode_frame.set_halign(Align::Start);
+        mode_frame.set_width_request(section_width);
         mode_frame.set_margin_top(5);
         mode_frame.set_margin_bottom(5);
 
@@ -400,7 +428,14 @@ impl DesignerToolbox {
         );
 
         // Tool Settings popup button
-        let tool_settings_btn = Button::with_label(&t!("Tool Settings…"));
+        let tool_settings_btn = Button::new();
+        tool_settings_btn.add_css_class("designer-icon-button");
+        let tool_settings_label = t!("Tool Settings");
+        tool_settings_btn.set_tooltip_text(Some(&tool_settings_label));
+        tool_settings_btn
+            .update_property(&[gtk4::accessible::Property::Label(&tool_settings_label)]);
+        tool_settings_btn.set_child(Some(&settings_icon("/com/gcodekit5/icons/tool_set.svg")));
+        tool_settings_btn.set_halign(Align::Start);
         tool_settings_btn.set_margin_top(6);
         tool_settings_btn.set_margin_start(5);
         tool_settings_btn.set_margin_end(5);
@@ -676,7 +711,14 @@ impl DesignerToolbox {
             create_stock_setting(t!("Step Down"), getter, setter, t!("Depth per pass"));
         }
 
-        let stock_settings_btn = Button::with_label(&t!("Stock Settings…"));
+        let stock_settings_btn = Button::new();
+        stock_settings_btn.add_css_class("designer-icon-button");
+        let stock_settings_label = t!("Stock Settings");
+        stock_settings_btn.set_tooltip_text(Some(&stock_settings_label));
+        stock_settings_btn
+            .update_property(&[gtk4::accessible::Property::Label(&stock_settings_label)]);
+        stock_settings_btn.set_child(Some(&settings_icon("/com/gcodekit5/icons/stock_mat.svg")));
+        stock_settings_btn.set_halign(Align::Start);
         stock_settings_btn.set_margin_top(6);
         stock_settings_btn.set_margin_start(5);
         stock_settings_btn.set_margin_end(5);
@@ -749,6 +791,8 @@ impl DesignerToolbox {
 
         // 1. Crear el Frame de Gcode y Frame
         let mode_frame = Frame::new(None); // Contenedor de G-code
+        mode_frame.set_halign(Align::Start);
+        mode_frame.set_width_request(section_width);
         mode_frame.set_margin_top(5);
         mode_frame.set_margin_bottom(5);
 
@@ -759,12 +803,17 @@ impl DesignerToolbox {
         mode_box.set_margin_bottom(5);
 
         // Botones de G-code y Frame
-        let generate_btn = Button::with_label(&t!("Generate G-Code"));
+        let generate_btn = Button::new();
+        generate_btn.add_css_class("designer-compact-button");
+        let generate_label = Label::new(Some(&t!("Generate G-Code")));
+        generate_label.set_wrap(true);
+        generate_label.set_wrap_mode(gtk4::pango::WrapMode::WordChar);
+        generate_label.set_max_width_chars(10);
+        generate_label.set_justify(gtk4::Justification::Center);
+        generate_btn.set_child(Some(&generate_label));
         //        generate_btn.add_css_class("suggested-action");
         generate_btn.set_margin_top(5);
         generate_btn.set_margin_bottom(5);
-        generate_btn.set_margin_start(5);
-        generate_btn.set_margin_end(5);
 
         let frame_btn = Button::with_label(&format!(" ⛶  {}", t!("Frame ")));
         frame_btn.set_tooltip_text(Some(&t!("Generate low-power frame to position material")));

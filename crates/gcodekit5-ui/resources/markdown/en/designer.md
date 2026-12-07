@@ -10,6 +10,8 @@ In 2D Laser mode, the Z coordinate is disabled. This mode is primarily used for 
 
 In the top-left corner, you will find the selection and drawing tools panel. These tools allow you to create rectangles, circles, lines, ellipses, triangles, polygons, polylines (closed or open), and text. Each of these shapes has its own specific properties, which can be adjusted in the Inspector panel on the right.
 
+The Visualization section controls the grid and its spacing, plus snapping and its threshold. Hover over the threshold control to see its unit; values use the configured measurement system.
+
 You can also create **"Fast Shapes,"** which include gears, pinions, and belt pulleys. These shapes have properties—such as size, tooth profile, number of teeth, and bore diameter—that conform to specific standards; these can be adjusted via the panel. If the bore diameter is set to "0," no hole is drawn.
 If these standard shapes are modified using their control handles, their dimensions will no longer correspond to the standard; consequently, the "Standard" checkbox is automatically unchecked, and the option to modify the shape via the panel is disabled. If the "Standard" checkbox is checked again, the shape reverts to its original standard values.
 
@@ -37,7 +39,7 @@ If these standard shapes are modified using their control handles, their dimensi
 
 <img src="../../help_images/global_properties.png" alt="Global Properties" width="600">
 
-Clicking the "Tool Settings" button opens the window for global job settings. This configuration will be used for all vector objects that have the "Use Global Values" checkbox selected in the "Laser Settings (Object)" object properties.
+Clicking the tool settings icon opens the window for global job settings. Hover over the settings icons in the left panel to see their descriptions. This configuration will be used for all vector objects that have the "Use Global Values" checkbox selected in the "Laser Settings (Object)" object properties.
 
 ---
 ## Individual Object Properties Panel

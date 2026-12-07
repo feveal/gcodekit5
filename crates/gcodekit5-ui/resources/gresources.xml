@@ -23,6 +23,8 @@
     <file compressed="true" alias="boxes.svg">icons/boxes.svg</file>
     <file compressed="true" alias="move_to_top.svg">icons/move_to_top.svg</file>
     <file compressed="true" alias="move_to_bottom.svg">icons/move_to_bottom.svg</file>
+    <file compressed="true" alias="tool_set.svg">icons/tool_set.svg</file>
+    <file compressed="true" alias="stock_mat.svg">icons/stock_mat.svg</file>
   </gresource>
   <gresource prefix="/com/gcodekit5/images">
     <file compressed="true" alias="gcodekit5.png">images/gcodekit5.png</file>
