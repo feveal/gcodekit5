@@ -3150,3 +3150,6 @@ msgstr "Selecciona exactamente un path para sombrear"
 
 msgid "Cannot create a shade: the path contour is not closed"
 msgstr "No se puede crear la sombra: el contorno del path no está cerrado"
+
+msgid "Keep original"
+msgstr "Mantener original"

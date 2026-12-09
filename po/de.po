@@ -3146,3 +3146,6 @@ msgstr "Genau einen Pfad zum Schattieren auswählen"
 
 msgid "Cannot create a shade: the path contour is not closed"
 msgstr "Schattierung kann nicht erstellt werden: Die Pfadkontur ist nicht geschlossen"
+
+msgid "Keep original"
+msgstr "Original beibehalten"

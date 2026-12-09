@@ -3147,3 +3147,6 @@ msgstr "Seleziona esattamente un percorso da ombreggiare"
 
 msgid "Cannot create a shade: the path contour is not closed"
 msgstr "Impossibile creare l'ombra: il contorno del percorso non è chiuso"
+
+msgid "Keep original"
+msgstr "Mantieni originale"

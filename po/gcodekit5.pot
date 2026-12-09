@@ -3065,3 +3065,6 @@ msgstr ""
 
 msgid "Cannot create a shade: the path contour is not closed"
 msgstr ""
+
+msgid "Keep original"
+msgstr ""
