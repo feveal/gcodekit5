@@ -46,7 +46,7 @@ fn test_designer_sidebar_fits_at_1280_by_800() {
     stack.set_vhomogeneous(false);
     stack.add_named(&view.widget, Some("designer"));
     let machine = gcodekit5_ui::ui::gtk::machine_control::MachineControlView::new(
-        None, None, None, None, None, None,
+        None, None, None, None, None,
     );
     stack.add_named(&machine.widget, Some("machine"));
     let cam = gcodekit5_ui::ui::gtk::cam_tools::CamToolsView::new(settings, None, |_| {});

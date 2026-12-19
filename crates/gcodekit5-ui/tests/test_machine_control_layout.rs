@@ -28,7 +28,7 @@ fn test_machine_control_places_device_manager_above_both_lower_panels() {
     }
 
     let manager = device_manager();
-    let view = MachineControlView::new(None, None, None, None, None, Some(&manager.widget));
+    let view = MachineControlView::new(None, None, None, None, None);
     let manager_scroller = manager
         .widget
         .parent()
