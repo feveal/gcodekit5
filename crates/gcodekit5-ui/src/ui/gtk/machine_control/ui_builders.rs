@@ -271,7 +271,8 @@ pub struct JogPanel {
 pub fn build_jog_panel() -> JogPanel {
     // 1. CREACIÓN DE CONTENEDORES
     let container = Box::new(Orientation::Vertical, 8);
-    container.set_halign(Align::End);
+    container.set_halign(Align::Start);
+    container.set_valign(Align::End);
     container.set_margin_top(12);
 
     let jog_controls_box = Box::new(Orientation::Vertical, 6);
@@ -297,7 +298,7 @@ pub fn build_jog_panel() -> JogPanel {
     xy_z_row.set_halign(Align::Center);
 
     let pads_box = Box::new(Orientation::Horizontal, 16);
-    pads_box.set_halign(Align::End);
+    pads_box.set_halign(Align::Start);
     pads_box.set_valign(Align::End);
 
     // 2. CREACIÓN DE WIDGETS
@@ -406,7 +407,7 @@ pub fn build_jog_panel() -> JogPanel {
     estop_btn.set_size_request(100, 100);
     estop_btn.set_hexpand(false);
     estop_btn.set_vexpand(false);
-    estop_btn.set_halign(Align::End);
+    estop_btn.set_halign(Align::Start);
     estop_btn.set_valign(Align::End);
 
     // 3. MONTAJE DEL ÁRBOL
@@ -438,8 +439,8 @@ pub fn build_jog_panel() -> JogPanel {
     jog_pads_column.append(&kb_hint);
     jog_pads_column.append(&xy_z_row);
 
-    pads_box.append(&jog_pads_column);
     pads_box.append(&estop_btn);
+    pads_box.append(&jog_pads_column);
 
     container.append(&pads_box);
 

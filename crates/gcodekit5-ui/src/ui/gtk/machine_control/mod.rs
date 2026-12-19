@@ -737,97 +737,29 @@ impl MachineControlView {
         ctrl_scroller.set_child(Some(&control_area));
         ctrl_frame.append(&ctrl_scroller);
 
-// ---
+        // ---
 
-    // --- MONTAJE DIRECTO DEL ÁREA CENTRAL (VISUALIZADOR + CONTROLES) ---
-     let bottom_row = Box::new(Orientation::Horizontal, 12);
-     bottom_row.set_homogeneous(true); // 50% ancho cada cuadrante
-     bottom_row.set_hexpand(true);
-     bottom_row.set_vexpand(true);
-     bottom_row.set_valign(Align::Fill);
-     bottom_row.set_width_request(900);
-     bottom_row.set_height_request(620);
-     bottom_row.set_margin_top(12);
-     bottom_row.set_margin_bottom(12);
-     bottom_row.set_margin_start(12);
-     bottom_row.set_margin_end(12);
-     bottom_row.append(&visualizer_frame);
-     bottom_row.append(&ctrl_frame);
-
-     // ScrolledWindow horizontal y vertical para resoluciones menores (1280x800)
-     let center_scroller = ScrolledWindow::new();
-     center_scroller.set_policy(PolicyType::Automatic, PolicyType::Automatic);
-     center_scroller.set_hexpand(true);
-     center_scroller.set_vexpand(true);
-     center_scroller.set_child(Some(&bottom_row));
-
-     // 3. OVERLAY PARA EXPANDIR EL VISUALIZADOR
-     let center_overlay = Overlay::new();
-     center_overlay.set_hexpand(true);
-     center_overlay.set_vexpand(true);
-     center_overlay.set_child(Some(&center_scroller));
-
-/*
-        // --- MONTAJE DE FILAS SUPERIOR E INFERIOR ---
+        // --- MONTAJE DIRECTO DEL ÁREA CENTRAL (VISUALIZADOR + CONTROLES) ---
         let bottom_row = Box::new(Orientation::Horizontal, 12);
-        bottom_row.set_homogeneous(true); // 50% ancho exacto cada cuadrante inferior
+        bottom_row.set_homogeneous(true); // 50% ancho cada cuadrante
         bottom_row.set_hexpand(true);
         bottom_row.set_vexpand(true);
         bottom_row.set_valign(Align::Fill);
-        bottom_row.set_margin_top(6);
+        bottom_row.set_width_request(900);
+        bottom_row.set_height_request(620);
+        bottom_row.set_margin_top(12);
+        bottom_row.set_margin_bottom(12);
+        bottom_row.set_margin_start(12);
+        bottom_row.set_margin_end(12);
         bottom_row.append(&visualizer_frame);
         bottom_row.append(&ctrl_frame);
-
-        center_vpaned.set_start_child(Some(&dev_mgr_section));
-        center_vpaned.set_end_child(Some(&bottom_row));
-        center_vpaned.set_resize_start_child(true);
-        center_vpaned.set_resize_end_child(true);
-        center_vpaned.set_shrink_start_child(true);
-        center_vpaned.set_shrink_end_child(false);
-
-        // Alternar desplegado/plegado del Administrador de Dispositivos
-        {
-            let dev_frame = device_mgr_frame.clone();
-            let vpaned = center_vpaned.clone();
-            dev_mgr_toggle.connect_toggled(move |btn| {
-                let open = btn.is_active();
-                btn.set_icon_name(if open {
-                    "pan-down-symbolic"
-                } else {
-                    "pan-end-symbolic"
-                });
-                dev_frame.set_visible(open);
-                if open {
-                    let h = vpaned.height().max(850);
-                    vpaned.set_position((h as f64 * 0.35) as i32);
-                } else {
-                    vpaned.set_position(38);
-                }
-            });
-        }
-
-        // Altura inicial: 38 px (plegado) para dar todo el espacio abajo
-        let center_vpaned_sized = Rc::new(Cell::new(false));
-        center_vpaned.add_tick_callback({
-            let center_vpaned_sized = center_vpaned_sized.clone();
-            move |paned, _| {
-                if center_vpaned_sized.get() {
-                    return glib::ControlFlow::Break;
-                }
-                if paned.height() > 0 {
-                    paned.set_position(38);
-                    center_vpaned_sized.set(true);
-                }
-                glib::ControlFlow::Continue
-            }
-        });
 
         // ScrolledWindow horizontal y vertical para resoluciones menores (1280x800)
         let center_scroller = ScrolledWindow::new();
         center_scroller.set_policy(PolicyType::Automatic, PolicyType::Automatic);
         center_scroller.set_hexpand(true);
         center_scroller.set_vexpand(true);
-        center_scroller.set_child(Some(&center_vpaned));
+        center_scroller.set_child(Some(&bottom_row));
 
         // 3. OVERLAY PARA EXPANDIR EL VISUALIZADOR
         let center_overlay = Overlay::new();
@@ -882,7 +814,7 @@ impl MachineControlView {
                 }
             });
         }
-*/
+
         // Conectar center_overlay a inner_paned
         let inner_paned = Paned::new(Orientation::Horizontal);
         inner_paned.set_start_child(Some(&center_overlay));
