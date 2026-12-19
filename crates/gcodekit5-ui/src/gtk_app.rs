@@ -520,15 +520,12 @@ fn on_activate(app: &Application) {
     // ==========================================
     // MACHINE CONTROL
     // ==========================================
-    let device_manager_view =
-        DeviceManagerWindow::new(device_controller.clone(), settings_controller.clone());
     let machine_control = MachineControlView::new(
         Some(status_bar.clone()),
         Some(device_console.clone()),
         Some(editor.clone()),
         Some(visualizer.clone()),
         Some(settings_controller.clone()),
-        Some(&device_manager_view.widget),
     );
     // The active device profile decides whether Connect opens a serial port or a
     // TCP/WebSocket host; keep the port area in sync when the profile changes.
@@ -551,9 +548,7 @@ fn on_activate(app: &Application) {
         Some(machine_control.clone()),
         move |gcode| {
             editor_for_cam.set_text(&gcode);
-            // stack_for_cam.set_visible_child_name("visualizer");
             stack_for_cam.set_visible_child_name("machine");
-
             editor_for_cam.grab_focus();
         },
         Some(designer.clone()),
@@ -567,6 +562,12 @@ fn on_activate(app: &Application) {
     config_settings.set_communicator(machine_control.communicator.clone());
     config_settings.set_device_console(device_console.clone());
     config_settings.set_device_manager(device_manager.clone());
+
+    // ==========================================
+    // DEVICE MANAGER
+    // ==========================================
+    let device_manager_view =
+        DeviceManagerWindow::new(device_controller.clone(), settings_controller.clone());
 
     // ==========================================
     // CNC TOOLS
@@ -597,7 +598,14 @@ fn on_activate(app: &Application) {
     // 4. Herramientas CAM
     stack.add_titled(cam_tools_view.widget(), Some("cam_tools"), &t!("CAM Tools"));
 
-    // 5. Configuración de dispositivo
+    // 5. Administrador de dispositivos
+    stack.add_titled(
+        &device_manager_view.widget,
+        Some("devices"),
+        &t!("Device Manager"),
+    );
+
+    // 6. Configuración de dispositivo
     stack.add_titled(
         &config_settings.container,
         Some("config"),
@@ -791,7 +799,7 @@ fn on_activate(app: &Application) {
     let stack_clone = stack.clone();
     let devices_action = gio::SimpleAction::new("devices", None);
     devices_action.connect_activate(move |_, _| {
-        stack_clone.set_visible_child_name("machine");
+        stack_clone.set_visible_child_name("devices");
     });
     app.add_action(&devices_action);
 
@@ -822,8 +830,7 @@ fn on_activate(app: &Application) {
     let window_run = window.clone();
     run_action.connect_activate(move |_, _| {
         let gcode = editor_run.get_text();
-        // stack_clone.set_visible_child_name("visualizer");
-        stack_clone.set_visible_child_name("machine");
+        stack_clone.set_visible_child_name("visualizer");
 
         match visualizer_run.run_preview_from_gcode(&gcode) {
             crate::ui::gtk::visualizer::RunPreviewResult::Started => {}
@@ -1302,7 +1309,7 @@ fn on_activate(app: &Application) {
         StartupTab::CamTools => "cam_tools",
         StartupTab::DeviceInfo => "config", // Device Info está en config
         StartupTab::Config => "config",
-        StartupTab::Devices => "machine",
+        StartupTab::Devices => "devices",
         StartupTab::Tools => "tools",
         StartupTab::Materials => "materials",
     };

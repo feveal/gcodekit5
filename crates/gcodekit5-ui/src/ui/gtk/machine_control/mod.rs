@@ -267,7 +267,6 @@ impl MachineControlView {
         editor: Option<Rc<GcodeEditor>>,
         visualizer: Option<Rc<GcodeVisualizer>>,
         settings_controller: Option<Rc<SettingsController>>,
-        device_manager_view: Option<&Paned>,
     ) -> Self {
         let widget = Paned::new(Orientation::Horizontal);
         widget.set_hexpand(true);
@@ -655,50 +654,10 @@ impl MachineControlView {
         } = jog;
 
         // ═════════════════════════════════════════════
-        // CONTENEDOR CENTRAL: ADMINISTRADOR ARRIBA, VISUALIZADOR Y CONTROLES ABAJO
+        // CONTENEDOR CENTRAL: VISUALIZADOR Y CONTROLES
         // ═════════════════════════════════════════════
-        let center_vpaned = Paned::new(Orientation::Vertical);
-        center_vpaned.set_hexpand(true);
-        center_vpaned.set_vexpand(true);
-        center_vpaned.set_width_request(940);
-        center_vpaned.set_height_request(640);
-        center_vpaned.set_margin_top(12);
-        center_vpaned.set_margin_bottom(12);
-        center_vpaned.set_margin_start(12);
-        center_vpaned.set_margin_end(12);
 
-        // --- 1. ADMINISTRADOR DE DISPOSITIVOS PLEGABLE (CERRADO POR DEFECTO) ---
-        let dev_mgr_section = Box::new(Orientation::Vertical, 4);
-        dev_mgr_section.add_css_class("mc-section");
-        dev_mgr_section.set_hexpand(true);
-        dev_mgr_section.set_margin_bottom(6);
-
-        let dev_mgr_header = Box::new(Orientation::Horizontal, 6);
-        let dev_mgr_toggle = ToggleButton::new();
-        dev_mgr_toggle.add_css_class("flat");
-        dev_mgr_toggle.add_css_class("mc-compact-btn");
-        dev_mgr_toggle.set_icon_name("pan-end-symbolic");
-        dev_mgr_toggle.set_active(false);
-        dev_mgr_toggle.set_tooltip_text(Some(&t!("Show or hide Device Manager")));
-
-        let dev_mgr_title = Label::new(Some(&t!("Device Manager")));
-        dev_mgr_title.add_css_class("mc-section-title");
-        dev_mgr_title.set_halign(Align::Start);
-        dev_mgr_title.set_hexpand(true);
-
-        dev_mgr_header.append(&dev_mgr_toggle);
-        dev_mgr_header.append(&dev_mgr_title);
-        dev_mgr_section.append(&dev_mgr_header);
-
-        let device_mgr_frame = ScrolledWindow::new();
-        device_mgr_frame.set_hexpand(true);
-        device_mgr_frame.set_vexpand(true);
-        device_mgr_frame.set_policy(PolicyType::Automatic, PolicyType::Automatic);
-        device_mgr_frame.set_child(device_manager_view);
-        device_mgr_frame.set_visible(false); // Plegado por defecto
-        dev_mgr_section.append(&device_mgr_frame);
-
-        // --- 2. CUADRANTE INFERIOR IZQUIERDO: VISUALIZADOR ---
+        // --- 1. CUADRANTE INFERIOR IZQUIERDO: VISUALIZADOR ---
         let visualizer_frame = Box::new(Orientation::Vertical, 4);
         visualizer_frame.add_css_class("mc-section");
         visualizer_frame.set_hexpand(true);
@@ -743,7 +702,7 @@ impl MachineControlView {
 
         visualizer_frame.append(&visualizer_content);
 
-        // --- 3. CUADRANTE INFERIOR DERECHO: CONTROLES DE MÁQUINA ---
+        // --- 2. CUADRANTE INFERIOR DERECHO: CONTROLES DE MÁQUINA ---
         let ctrl_frame = Box::new(Orientation::Vertical, 4);
         ctrl_frame.add_css_class("mc-section");
         ctrl_frame.set_hexpand(true);
@@ -778,6 +737,37 @@ impl MachineControlView {
         ctrl_scroller.set_child(Some(&control_area));
         ctrl_frame.append(&ctrl_scroller);
 
+// ---
+
+    // --- MONTAJE DIRECTO DEL ÁREA CENTRAL (VISUALIZADOR + CONTROLES) ---
+     let bottom_row = Box::new(Orientation::Horizontal, 12);
+     bottom_row.set_homogeneous(true); // 50% ancho cada cuadrante
+     bottom_row.set_hexpand(true);
+     bottom_row.set_vexpand(true);
+     bottom_row.set_valign(Align::Fill);
+     bottom_row.set_width_request(900);
+     bottom_row.set_height_request(620);
+     bottom_row.set_margin_top(12);
+     bottom_row.set_margin_bottom(12);
+     bottom_row.set_margin_start(12);
+     bottom_row.set_margin_end(12);
+     bottom_row.append(&visualizer_frame);
+     bottom_row.append(&ctrl_frame);
+
+     // ScrolledWindow horizontal y vertical para resoluciones menores (1280x800)
+     let center_scroller = ScrolledWindow::new();
+     center_scroller.set_policy(PolicyType::Automatic, PolicyType::Automatic);
+     center_scroller.set_hexpand(true);
+     center_scroller.set_vexpand(true);
+     center_scroller.set_child(Some(&bottom_row));
+
+     // 3. OVERLAY PARA EXPANDIR EL VISUALIZADOR
+     let center_overlay = Overlay::new();
+     center_overlay.set_hexpand(true);
+     center_overlay.set_vexpand(true);
+     center_overlay.set_child(Some(&center_scroller));
+
+/*
         // --- MONTAJE DE FILAS SUPERIOR E INFERIOR ---
         let bottom_row = Box::new(Orientation::Horizontal, 12);
         bottom_row.set_homogeneous(true); // 50% ancho exacto cada cuadrante inferior
@@ -892,7 +882,7 @@ impl MachineControlView {
                 }
             });
         }
-
+*/
         // Conectar center_overlay a inner_paned
         let inner_paned = Paned::new(Orientation::Horizontal);
         inner_paned.set_start_child(Some(&center_overlay));
