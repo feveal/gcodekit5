@@ -3086,3 +3086,16 @@ msgstr ""
 
 msgid "Please select or create a device entry to edit"
 msgstr ""
+
+msgid "Devices"
+msgstr ""
+
+msgid "Devices & Config"
+msgstr ""
+
+msgid "Search devices…"
+msgstr ""
+
+msgid "➕ Add Device"
+msgstr ""
+

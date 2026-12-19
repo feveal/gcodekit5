@@ -126,7 +126,7 @@ impl DeviceManagerWindow {
         // Header
         let header_box = Box::new(Orientation::Horizontal, spacing::MEDIUM);
         header_box.set_margin_start(spacing::SMALL);
-        let title = Label::new(Some("Devices"));
+        let title = Label::new(Some(&t!("Devices")));
         title.add_css_class("title-4");
         title.set_halign(Align::Start);
         header_box.append(&title);
@@ -140,7 +140,7 @@ impl DeviceManagerWindow {
 
         // Search
         let search_entry = SearchEntry::new();
-        search_entry.set_placeholder_text(Some("Search devices…"));
+        search_entry.set_placeholder_text(Some(&t!("Search devices…")));
         sidebar.append(&search_entry);
 
         // Devices list
@@ -154,7 +154,7 @@ impl DeviceManagerWindow {
         sidebar.append(&scroll);
 
         // New device button
-        let new_btn = Button::with_label("➕ Add Device");
+        let new_btn = Button::with_label(&t!("➕ Add Device"));
         new_btn.add_css_class("suggested-action");
         sidebar.append(&new_btn);
 

@@ -3168,3 +3168,15 @@ msgstr "Mantieni originale"
 
 msgid "Please select or create a device entry to edit"
 msgstr "Seleziona o crea una voce di dispositivo da modificare"
+
+msgid "Devices"
+msgstr "Dispositivi"
+
+msgid "Devices & Config"
+msgstr "Dispositivi & Configurazione"
+
+msgid "Search devices…"
+msgstr "Dispositivi di ricerca…"
+
+msgid "➕ Add Device"
+msgstr "➕ Aggiungi dispositivo"

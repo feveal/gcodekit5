@@ -513,7 +513,7 @@ fn on_activate(app: &Application) {
     glib::timeout_add_local(std::time::Duration::from_millis(1500), move || {
         designer_fit.canvas.fit_to_device_area();
         designer_fit.canvas.widget.queue_draw();
-        //    println!("fit_to_device_area aplicado al designer");
+
         glib::ControlFlow::Break
     });
 
@@ -580,42 +580,69 @@ fn on_activate(app: &Application) {
     let materials_manager = MaterialsManagerView::new();
 
     // ==========================================
-    // AÑADIR PESTAÑAS AL STACK (ORDEN)
+    // PESTAÑA UNIFICADA: DEVICE MANAGER + DEVICE CONFIG
     // ==========================================
-    // 1. Diseñador
+    let devices_vpaned = gtk4::Paned::new(Orientation::Vertical);
+    devices_vpaned.set_hexpand(true);
+    devices_vpaned.set_vexpand(true);
+    devices_vpaned.set_start_child(Some(&device_manager_view.widget));
+    devices_vpaned.set_end_child(Some(&config_settings.container));
+    devices_vpaned.set_resize_start_child(true);
+    devices_vpaned.set_resize_end_child(true);
+    devices_vpaned.set_shrink_start_child(true);
+    devices_vpaned.set_shrink_end_child(true);
+
+    // Reparto inicial: 45% Device Manager arriba / 55% Device Config abajo
+    let devices_paned_sized = Rc::new(std::cell::Cell::new(false));
+    devices_vpaned.add_tick_callback({
+        let devices_paned_sized = devices_paned_sized.clone();
+        move |paned, _| {
+            if devices_paned_sized.get() {
+                return glib::ControlFlow::Break;
+            }
+            let h = paned.height();
+            if h > 0 {
+                paned.set_position((h as f64 * 0.45) as i32);
+                devices_paned_sized.set(true);
+            }
+            glib::ControlFlow::Continue
+        }
+    });
+
+    let devices_outer_scroller = ScrolledWindow::new();
+    devices_outer_scroller.set_policy(gtk4::PolicyType::Automatic, gtk4::PolicyType::Automatic);
+    devices_outer_scroller.set_hexpand(true);
+    devices_outer_scroller.set_vexpand(true);
+    devices_outer_scroller.set_child(Some(&devices_vpaned));
+
+    // ==========================================
+    // ADD TABS TO THE STACK
+    // ==========================================
+
+    // 1. Designer
     stack.add_titled(&designer.widget, Some("designer"), &t!("Designer"));
 
-    // 2. Visualizador
-    // stack.add_titled(&visualizer.widget, Some("visualizer"), &t!("Visualizer"));
-
-    // 3. Control de máquina
+    // 2. Machine Control
     stack.add_titled(
         &machine_control.widget,
         Some("machine"),
         &t!("Machine Control"),
     );
 
-    // 4. Herramientas CAM
+    // 3. CAM Tools
     stack.add_titled(cam_tools_view.widget(), Some("cam_tools"), &t!("CAM Tools"));
 
-    // 5. Administrador de dispositivos
+    // 4. Devices & Config
     stack.add_titled(
-        &device_manager_view.widget,
-        Some("devices"),
-        &t!("Device Manager"),
-    );
-
-    // 6. Configuración de dispositivo
-    stack.add_titled(
-        &config_settings.container,
+        &devices_outer_scroller,
         Some("config"),
-        &t!("Device Config"),
+        &t!("Devices & Config"),
     );
 
-    // 7. Herramientas CNC
+    // 5. CNC Tools
     stack.add_titled(&tools_manager.widget, Some("tools"), &t!("CNC Tools"));
 
-    // 8. Materiales
+    // 6. Materials
     stack.add_titled(
         &materials_manager.widget,
         Some("materials"),
@@ -623,7 +650,7 @@ fn on_activate(app: &Application) {
     );
 
     // ==========================================
-    // CONEXIONES ENTRE COMPONENTES
+    // CONNECTIONS BETWEEN COMPONENTS
     // ==========================================
 
     // Wire up ConsoleListener for command parsing and logging
