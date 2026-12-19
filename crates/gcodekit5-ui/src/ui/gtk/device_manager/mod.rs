@@ -8,6 +8,7 @@
 mod operations;
 mod tabs;
 
+use crate::t;
 use crate::ui::gtk::common::text_dropdown::TextDropDownExt;
 use gtk4::prelude::*;
 use gtk4::{
@@ -117,9 +118,9 @@ impl DeviceManagerWindow {
         let sidebar = Box::new(Orientation::Vertical, spacing::MEDIUM);
         sidebar.add_css_class("sidebar");
         sidebar.set_width_request(250);
-        sidebar.set_margin_top(spacing::MEDIUM);
+        sidebar.set_margin_top(0);
         sidebar.set_margin_bottom(spacing::MEDIUM);
-        sidebar.set_margin_start(spacing::MEDIUM);
+        sidebar.set_margin_start(0);
         sidebar.set_margin_end(spacing::MEDIUM);
 
         // Header
@@ -158,6 +159,7 @@ impl DeviceManagerWindow {
         sidebar.append(&new_btn);
 
         widget.set_start_child(Some(&sidebar));
+        widget.set_shrink_start_child(false);
 
         // RIGHT PANEL - Device Details/Edit Form
         let main_content = Box::new(Orientation::Vertical, spacing::MEDIUM);
@@ -263,9 +265,10 @@ impl DeviceManagerWindow {
         placeholder_box.set_valign(Align::Center);
         placeholder_box.set_halign(Align::Center);
 
-        let placeholder_label = Label::new(Some("Please select or create a device entry to edit"));
+        let placeholder_label =
+            Label::new(Some(&t!("Please select or create a device entry to edit")));
         placeholder_label.add_css_class("dim-label");
-        placeholder_label.add_css_class("title-3");
+        placeholder_label.add_css_class("title-4");
 
         placeholder_box.append(&placeholder_label);
 

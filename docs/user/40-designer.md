@@ -4,6 +4,8 @@
 
 The Designer is a built-in CAD tool for creating 2D and 3D designs that can be converted to G-code toolpaths. It supports drawing shapes, importing files, and generating cutting/engraving operations.
 
+The left sidebar scrolls when the window is too short to show all its controls.
+
 ## Drawing Shapes
 
 Select a shape tool from the toolbox and click/drag on the canvas to create it.

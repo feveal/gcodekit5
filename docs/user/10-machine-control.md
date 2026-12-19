@@ -4,6 +4,11 @@
 
 The Machine Control area provides manual control of your CNC machine including position readout, jogging, homing, coordinate systems, and overrides.
 
+The Device Manager occupies the upper central panel. Below it, the visualizer is
+on the left and machine controls are on the right. Drag the horizontal divider
+to adjust the space available to the Device Manager. Device Config remains a
+separate tab.
+
 ## Digital Readout (DRO)
 
 The DRO displays the current position of your machine in real-time.

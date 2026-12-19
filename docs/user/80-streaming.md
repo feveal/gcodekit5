@@ -24,7 +24,7 @@ While streaming, monitor progress through:
 
 - **Status bar** — Shows percentage complete and current line number
 - **Editor** — Current line highlighted with ▶, executed lines marked with ✓
-- **Visualizer** — Executed toolpath highlighted, tool marker shows real-time position
+- **Visualizer** — Transmitted toolpath blocks turn blue; the tool marker shows the reported position. Buffered blocks can be highlighted before the machine executes them.
 - **File statistics** — Estimated remaining time
 
 ## Feed Rate and Spindle Overrides

@@ -4,6 +4,9 @@
 **Last Updated**: 2026-12-07
 **Status**: Stable Release
 
+- **Machine Control job visualization**: transmitted toolpath blocks turn blue.
+  Controller buffering means the highlight can lead actual machine motion.
+
 ### 1.0.1 - Designer Shade Object and Selection
 - **Mask group**: the toolbar enables the mask button for exactly one ungrouped raster image and one ungrouped circle, ellipse, rectangle, triangle, polygon or closed straight-line polyline. It groups both objects, clips the canvas preview and laser engraving, and supports ungroup, undo/redo and project save/load. The boundary is not engraved separately. Open polylines, curved paths, curved modified boundaries and rounded rectangles cannot be engraved as masks. Raster images still require their original files when reopening a project.
 - ✅ **Shade object**: right-click one selected closed path and choose `Shade` to create a filled-area object grouped with its original path, so they move and resize together. If the path already belongs to a group, the shade joins it. Individual objects can still be selected in the object list to edit their properties. Open contours or a selection other than exactly one path show a timed notice. Creation and grouping are one undo/redo step; shades are serialized as `shape_type "shade"` (boundary SVG path data plus feed, travel, power, PPI and scan direction).

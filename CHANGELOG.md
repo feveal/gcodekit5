@@ -1,3 +1,8 @@
+## [Unreleased] (2026-12-18)
+
+- Fixed the Wx, WY, WZ and MX, MY, MZ values ​​in Machine Control. Previously, these values ​​were not updated for two-axis machines; the system now detects two-axis machines and updates the values ​​accordingly, while hiding the Z-axis fields and buttons.
+- The Machine Control screen has been restructured to include a display panel.
+
 ## [1.0.1] - 2026-12-07
 
 ### Added

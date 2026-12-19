@@ -10,6 +10,10 @@ Get up and running with GCodeKit5 in 5 minutes.
 cargo run --release
 ```
 
+If the last window size was smaller than 800 × 600 pixels, the application
+opens at 800 × 600. You can resize it smaller and scroll to reach content that
+does not fit.
+
 ## Step 2: Connect to Your Machine
 
 1. Click **Refresh Ports** to detect serial devices

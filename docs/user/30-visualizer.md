@@ -13,6 +13,10 @@ When a G-code file is loaded, the visualizer shows:
 - **Arc moves (G2/G3)** — Rendered as smooth curves
 - **Current tool position** — Shown as a marker during connection or streaming
 
+During a job, transmitted toolpath blocks turn blue. This is an approximate
+streaming indication, not confirmation of completed motion: the controller can
+buffer commands ahead of the tool. A new job or program resets the colouring.
+
 ## Camera Controls
 
 ### Mouse Controls

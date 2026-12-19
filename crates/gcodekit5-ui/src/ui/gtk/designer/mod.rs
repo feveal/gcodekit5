@@ -203,7 +203,7 @@ impl DesignerView {
 
         let left_scroll = gtk4::ScrolledWindow::builder()
             .hscrollbar_policy(gtk4::PolicyType::Automatic)
-            .vscrollbar_policy(gtk4::PolicyType::Never)
+            .vscrollbar_policy(gtk4::PolicyType::Automatic)
             .min_content_width(140)
             .child(&left_sidebar)
             .build();

@@ -25,7 +25,7 @@ GCodeKit5 provides comprehensive support for 6-axis CNC machines, enabling advan
 
 ### Device Configuration
 
-1. **Select Your Device**: Go to Devices → Device Manager
+1. **Select Your Device**: Open the Device Manager in Machine Control
 2. **Configure Axis Count**: Set the number of axes your machine supports (4, 5, or 6)
 3. **Set Axis Limits**: Configure travel limits for each axis:
    - Linear axes (X/Y/Z): Set in millimeters

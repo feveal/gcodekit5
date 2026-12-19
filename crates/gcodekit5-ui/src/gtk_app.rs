@@ -27,8 +27,8 @@ use gcodekit5_settings::config::{StartupTab, Theme};
 use gtk4::gio;
 use gtk4::prelude::*;
 use gtk4::{
-    Application, ApplicationWindow, Box as GtkBox, CssProvider, Orientation, PopoverMenuBar, Stack,
-    StackSwitcher, glib,
+    Application, ApplicationWindow, Box as GtkBox, CssProvider, Orientation, PopoverMenuBar,
+    ScrolledWindow, Stack, StackSwitcher, glib,
 };
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -159,6 +159,34 @@ fn on_startup() {
 /// How long [`open_maximized_and_save_size`] waits for the window manager to
 /// maximize the window before it saves the size the window was given.
 const MAXIMIZE_WAIT: std::time::Duration = std::time::Duration::from_secs(5);
+const MIN_WINDOW_WIDTH: i32 = 1280;
+const MIN_WINDOW_HEIGHT: i32 = 800;
+
+fn main_window(app: &Application, width: u32, height: u32) -> (ApplicationWindow, GtkBox) {
+    let (width, height) = if width < MIN_WINDOW_WIDTH as u32 || height < MIN_WINDOW_HEIGHT as u32 {
+        (MIN_WINDOW_WIDTH, MIN_WINDOW_HEIGHT)
+    } else {
+        (
+            width.min(i32::MAX as u32) as i32,
+            height.min(i32::MAX as u32) as i32,
+        )
+    };
+    let window = ApplicationWindow::builder()
+        .application(app)
+        .title(t!("GCodeKit5"))
+        .default_width(width)
+        .default_height(height)
+        .build();
+    let main_box = GtkBox::new(Orientation::Vertical, 0);
+    let scroll = ScrolledWindow::new();
+    scroll.set_child(Some(&main_box));
+    window.set_child(Some(&scroll));
+    (window, main_box)
+}
+
+#[cfg(test)]
+#[path = "../tests/test_main_window_size.rs"]
+mod test_main_window_size;
 
 /// Maximizes `window` and, once it has its maximized size, saves that size
 /// as the window size in Preferences, so later starts open at that size.
@@ -300,26 +328,15 @@ fn on_activate(app: &Application) {
 
     // Designer state is now managed internally by DesignerView
     // Window size from Preferences (saved again when the window closes).
-    let (window_width, window_height) = {
+    let (window, main_box) = {
         let p = settings_persistence.borrow();
         let ui = &p.config().ui;
-        (
-            ui.window_width.max(640) as i32,
-            ui.window_height.max(480) as i32,
-        )
+        main_window(app, ui.window_width, ui.window_height)
     };
-    let window = ApplicationWindow::builder()
-        .application(app)
-        .title(t!("GCodeKit5"))
-        .default_width(window_width)
-        .default_height(window_height)
-        .build();
 
     // Use HeaderBar as titlebar
     let header_bar = gtk4::HeaderBar::new();
     window.set_titlebar(Some(&header_bar));
-
-    let main_box = GtkBox::new(Orientation::Vertical, 0);
 
     // Menu Bar
     let menu_bar_model = gio::Menu::new();
@@ -369,6 +386,7 @@ fn on_activate(app: &Application) {
     stack_switcher.add_css_class("custom-stack-switcher"); // New style
     let stack = Stack::new();
     stack.set_transition_type(gtk4::StackTransitionType::SlideLeftRight);
+    stack.set_vhomogeneous(false);
 
     stack_switcher.set_stack(Some(&stack));
 
@@ -502,12 +520,15 @@ fn on_activate(app: &Application) {
     // ==========================================
     // MACHINE CONTROL
     // ==========================================
+    let device_manager_view =
+        DeviceManagerWindow::new(device_controller.clone(), settings_controller.clone());
     let machine_control = MachineControlView::new(
         Some(status_bar.clone()),
         Some(device_console.clone()),
         Some(editor.clone()),
         Some(visualizer.clone()),
         Some(settings_controller.clone()),
+        Some(&device_manager_view.widget),
     );
     // The active device profile decides whether Connect opens a serial port or a
     // TCP/WebSocket host; keep the port area in sync when the profile changes.
@@ -530,7 +551,9 @@ fn on_activate(app: &Application) {
         Some(machine_control.clone()),
         move |gcode| {
             editor_for_cam.set_text(&gcode);
-            stack_for_cam.set_visible_child_name("visualizer");
+            // stack_for_cam.set_visible_child_name("visualizer");
+            stack_for_cam.set_visible_child_name("machine");
+
             editor_for_cam.grab_focus();
         },
         Some(designer.clone()),
@@ -544,12 +567,6 @@ fn on_activate(app: &Application) {
     config_settings.set_communicator(machine_control.communicator.clone());
     config_settings.set_device_console(device_console.clone());
     config_settings.set_device_manager(device_manager.clone());
-
-    // ==========================================
-    // DEVICE MANAGER
-    // ==========================================
-    let device_manager_view =
-        DeviceManagerWindow::new(device_controller.clone(), settings_controller.clone());
 
     // ==========================================
     // CNC TOOLS
@@ -568,7 +585,7 @@ fn on_activate(app: &Application) {
     stack.add_titled(&designer.widget, Some("designer"), &t!("Designer"));
 
     // 2. Visualizador
-    stack.add_titled(&visualizer.widget, Some("visualizer"), &t!("Visualizer"));
+    // stack.add_titled(&visualizer.widget, Some("visualizer"), &t!("Visualizer"));
 
     // 3. Control de máquina
     stack.add_titled(
@@ -580,14 +597,7 @@ fn on_activate(app: &Application) {
     // 4. Herramientas CAM
     stack.add_titled(cam_tools_view.widget(), Some("cam_tools"), &t!("CAM Tools"));
 
-    // 5. Administrador de dispositivos
-    stack.add_titled(
-        &device_manager_view.widget,
-        Some("devices"),
-        &t!("Device Manager"),
-    );
-
-    // 6. Configuración de dispositivo
+    // 5. Configuración de dispositivo
     stack.add_titled(
         &config_settings.container,
         Some("config"),
@@ -637,8 +647,8 @@ fn on_activate(app: &Application) {
         // Select the view first so the new program is fitted in the matching mode.
         visualizer_gen.sync_view_mode_from_designer();
         editor_clone_gen.set_text(&gcode);
-        //            stack_clone_gen.set_visible_child_name("machine");
-        stack_clone_gen.set_visible_child_name("visualizer");
+        stack_clone_gen.set_visible_child_name("machine");
+        // stack_clone_gen.set_visible_child_name("visualizer");
         editor_clone_gen.grab_focus();
     });
 
@@ -737,8 +747,6 @@ fn on_activate(app: &Application) {
         });
     }
 
-    window.set_child(Some(&main_box));
-
     // Actions
     let settings_action = gio::SimpleAction::new("preferences", None);
     let settings_controller_clone = settings_controller.clone();
@@ -783,7 +791,7 @@ fn on_activate(app: &Application) {
     let stack_clone = stack.clone();
     let devices_action = gio::SimpleAction::new("devices", None);
     devices_action.connect_activate(move |_, _| {
-        stack_clone.set_visible_child_name("devices");
+        stack_clone.set_visible_child_name("machine");
     });
     app.add_action(&devices_action);
 
@@ -814,7 +822,8 @@ fn on_activate(app: &Application) {
     let window_run = window.clone();
     run_action.connect_activate(move |_, _| {
         let gcode = editor_run.get_text();
-        stack_clone.set_visible_child_name("visualizer");
+        // stack_clone.set_visible_child_name("visualizer");
+        stack_clone.set_visible_child_name("machine");
 
         match visualizer_run.run_preview_from_gcode(&gcode) {
             crate::ui::gtk::visualizer::RunPreviewResult::Started => {}
@@ -857,8 +866,8 @@ fn on_activate(app: &Application) {
             // 3. Insert into the editor
             editor_frame.set_text(&gcode);
             // 4. Jump to the editor tab to view the code
-            //                stack_frame.set_visible_child_name("machine");
-            stack_frame.set_visible_child_name("visualizer");
+            stack_frame.set_visible_child_name("machine");
+            // stack_frame.set_visible_child_name("visualizer");
         } else {
             tracing::debug!("Frame requested but canvas is empty - nothing to frame");
         }
@@ -1236,9 +1245,9 @@ fn on_activate(app: &Application) {
             let is_designer = name_str == "designer";
             let is_editor = name_str == "editor";
             let is_machine = name_str == "machine";
-            let is_visualizer = name_str == "visualizer";
+            // let is_visualizer = name_str == "visualizer";
 
-            if is_visualizer {
+            if is_machine {
                 let tool_diameter_mm = designer_for_visualizer_sync.current_tool_diameter_mm();
                 visualizer_for_tool_sync.set_stock_tool_diameter_mm(tool_diameter_mm);
             }
@@ -1268,7 +1277,8 @@ fn on_activate(app: &Application) {
             set_enabled("file_open", enable_editor_actions);
             set_enabled("file_save", enable_editor_actions);
             set_enabled("file_save_as", enable_editor_actions);
-            set_enabled("file_run", is_editor || is_machine || is_visualizer);
+            // set_enabled("file_run", is_editor || is_machine || is_visualizer);
+            set_enabled("file_run", is_editor || is_machine);
 
             // Acciones exclusivas del diseñador
             set_enabled("file_import", is_designer);
@@ -1284,14 +1294,15 @@ fn on_activate(app: &Application) {
     let startup_tab = settings_persistence.borrow().config().ui.startup_tab;
     let initial_tab = match startup_tab {
         StartupTab::Designer => "designer",
-        StartupTab::Visualizer => "visualizer",
+        // StartupTab::Visualizer => "visualizer",
+        StartupTab::Visualizer => "machine",
         StartupTab::Machine => "machine", // Editor está dentro de machine
         StartupTab::Editor => "machine",
         StartupTab::Console => "machine", // Console está dentro de machine
         StartupTab::CamTools => "cam_tools",
         StartupTab::DeviceInfo => "config", // Device Info está en config
         StartupTab::Config => "config",
-        StartupTab::Devices => "devices",
+        StartupTab::Devices => "machine",
         StartupTab::Tools => "tools",
         StartupTab::Materials => "materials",
     };
@@ -1313,9 +1324,9 @@ fn on_activate(app: &Application) {
             }
             let (w, h) = (win.default_width(), win.default_height());
             if key == "window_width" {
-                win.set_default_size(v.max(640), h);
+                win.set_default_size(v, h);
             } else {
-                win.set_default_size(w, v.max(480));
+                win.set_default_size(w, v);
             }
         });
     }

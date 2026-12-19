@@ -183,8 +183,11 @@ separator.inspector-section-separator {
 /* Machine Control Panel */
 .sidebar {
     background-color: var(--sidebar-bg);
-    border-right: 1px solid var(--border-color);
-    padding-left: 10px;
+    border-right: 2px solid var(--border-color);
+    padding-left: 5px;
+    padding-right: 5px;
+    padding-top: 5px;
+    padding-bottom: 5px;
 }
 
 /* Generic page padding helpers */
@@ -247,7 +250,7 @@ label.help-content {
     background-color: var(--card-bg-color);
     border: 1px solid var(--border-color);
     border-radius: 4px;
-    padding: 6px;
+    padding: 2px;
 }
 
 .dro-label {
@@ -265,7 +268,7 @@ label.help-content {
 /* Machine Control: smaller main DRO for FHD @ 125% */
 .mc-dro-label,
 .mc-dro-value {
-    font-size: 22px;
+    font-size: 16px;
 }
 
 .estop-big {
@@ -288,7 +291,7 @@ label.help-content {
 
 .dim-label {
     color: alpha(var(--fg-color), 0.5);
-    font-weight: bold;
+    font-size: 12px;
 }
 
 .warning-box {
@@ -584,4 +587,35 @@ stackswitcher > button:checked {
 }
 .group-badge:hover {
     text-decoration: underline;
+}
+
+/* Compact buttons for overrides and narrow controls */
+button.mc-compact-btn {
+    min-width: 20px;
+    min-height: 24px;
+    padding-left: 3px;
+    padding-right: 3px;
+    font-size: 12px;
+}
+
+/* Visualizer opacity */
+.mc-expanded-overlay {
+    background-color: @window_bg_color;
+    border: 1px solid var(--border-color);
+    border-radius: 6px;
+    padding: 6px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8);
+}
+
+/* Visualizer sidebar */
+.visualizer-sidebar-floating {
+    background: @theme_bg_color;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
+    padding: 6px;
+}
+
+.mc-mpos-value {
+    font-size: 13px;
+    font-family: "Monospace";
 }
