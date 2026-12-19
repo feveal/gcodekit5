@@ -872,7 +872,7 @@ impl MachineControlView {
         editor_header.set_margin_end(6);
         editor_header.set_margin_top(6);
         let editor_title = Label::new(Some(&t!("G-Code Editor")));
-        editor_title.add_css_class("dim-label");
+        editor_title.add_css_class("mc-section-title");
         editor_title.set_halign(Align::Start);
         editor_title.set_hexpand(true);
         editor_header.append(&editor_title);
