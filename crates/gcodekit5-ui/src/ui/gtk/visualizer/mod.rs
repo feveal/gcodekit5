@@ -1038,7 +1038,6 @@ impl GcodeVisualizer {
         // se vea como panel flotante.
         let sidebar_floating = Box::new(Orientation::Vertical, 0);
         sidebar_floating.add_css_class("visualizer-sidebar");
-        sidebar_floating.add_css_class("visualizer-sidebar-floating");
         sidebar_floating.set_halign(gtk4::Align::Start);
         sidebar_floating.set_valign(gtk4::Align::Fill);
         sidebar_floating.set_width_request(280);

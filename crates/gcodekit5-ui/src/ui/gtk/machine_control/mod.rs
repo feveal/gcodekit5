@@ -670,12 +670,17 @@ impl MachineControlView {
         vis_title.set_halign(Align::Center);
         vis_title.set_hexpand(true);
 
+        let vis_help_btn = help_browser::make_help_button("visualizer");
+        vis_help_btn.add_css_class("flat");
+        vis_help_btn.add_css_class("mc-compact-btn");
+
         let vis_expand_btn = Button::from_icon_name("view-fullscreen-symbolic");
         vis_expand_btn.add_css_class("flat");
         vis_expand_btn.add_css_class("mc-compact-btn");
         vis_expand_btn.set_tooltip_text(Some(&t!("Expand visualizer")));
 
         vis_header.append(&vis_title);
+        vis_header.append(&vis_help_btn);
         vis_header.append(&vis_expand_btn);
         visualizer_frame.append(&vis_header);
 
@@ -709,8 +714,9 @@ impl MachineControlView {
         ctrl_frame.set_vexpand(true);
         ctrl_frame.set_valign(Align::Fill);
 
-        // Quitar mc-section de control_area para no duplicar borde ni padding
+        // Quitar mc-section de control_area y ponerle solo el fondo oscuro interior
         control_area.remove_css_class("mc-section");
+        control_area.add_css_class("mc-dark-panel");
         control_area.set_margin_top(0);
         control_area.set_margin_bottom(0);
         control_area.set_margin_start(0);
@@ -719,6 +725,20 @@ impl MachineControlView {
         control_area.set_vexpand(true);
         control_area.set_halign(Align::Fill);
         control_area.set_valign(Align::Fill);
+
+        let ctrl_header = Box::new(Orientation::Horizontal, 6);
+        let ctrl_title = Label::new(Some(&t!("Machine Control")));
+        ctrl_title.add_css_class("mc-section-title");
+        ctrl_title.set_halign(Align::Center);
+        ctrl_title.set_hexpand(true);
+
+        let ctrl_help_btn = help_browser::make_help_button("machine_control");
+        ctrl_help_btn.add_css_class("flat");
+        ctrl_help_btn.add_css_class("mc-compact-btn");
+
+        ctrl_header.append(&ctrl_title);
+        ctrl_header.append(&ctrl_help_btn);
+        ctrl_frame.append(&ctrl_header);
 
         // Hacer que cada subbloque (Overrides, DROs, Jog) se acople al ancho y alto del panel
         let mut child = control_area.first_child();
@@ -825,6 +845,9 @@ impl MachineControlView {
         let right_vpaned = Paned::new(Orientation::Vertical);
         right_vpaned.set_vexpand(true);
         right_vpaned.set_hexpand(true);
+        right_vpaned.set_margin_top(12);
+        right_vpaned.set_margin_bottom(12);
+        right_vpaned.set_margin_end(12);
 
         // ---- Editor de G-code (PARTE SUPERIOR) ----
         let editor_scroller = ScrolledWindow::new();
@@ -863,6 +886,7 @@ impl MachineControlView {
         editor_header.append(&save_editor_btn);
 
         let editor_container = Box::new(Orientation::Vertical, 0);
+        editor_container.add_css_class("mc-section");
         editor_container.set_vexpand(true);
         editor_container.append(&editor_header);
         editor_container.append(&editor_scroller);
@@ -870,13 +894,11 @@ impl MachineControlView {
         right_vpaned.set_start_child(Some(&editor_container));
 
         // ---- Consola del dispositivo (PARTE INFERIOR) ----
-        let console_container = Box::new(Orientation::Vertical, 10);
+        let console_container = Box::new(Orientation::Vertical, 6);
+        console_container.add_css_class("mc-section");
         console_container.set_hexpand(true);
         console_container.set_vexpand(true);
-        console_container.set_margin_top(12);
-        console_container.set_margin_bottom(12);
-        console_container.set_margin_start(12);
-        console_container.set_margin_end(12);
+        console_container.set_margin_top(6);
 
         // Device Console header
         let console_header = Box::new(Orientation::Horizontal, 6);

@@ -378,7 +378,6 @@ pub fn build_jog_panel() -> JogPanel {
     kb_hint.add_css_class("dim-label");
     kb_hint.set_halign(Align::Center);
 
-    // ---
     // Botón E-Stop cuadrado
     let estop_btn = Button::new();
     let estop_content = Box::new(Orientation::Vertical, 2);
