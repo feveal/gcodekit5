@@ -357,16 +357,29 @@ impl DesignerToolbox {
             cnc_btn.add_css_class("selected-tool");
         }
 
+        // Guardar el diámetro de herramienta CNC antes de cambiar a láser (0.1 mm)
+        let saved_cnc_tool_dia = Rc::new(Cell::new({
+            let dia = state.borrow().tool_settings.tool_diameter;
+            if dia > 0.1 { dia } else { 3.175 }
+        }));
+
         // Eventos al pulsar Laser 2D
         {
             let state_laser = state.clone();
             let refresh_cb = refresh_callbacks.clone();
+            let saved_cnc_dia = saved_cnc_tool_dia.clone();
             laser_btn.connect_toggled(move |tb| {
                 if tb.is_active() {
                     tb.add_css_class("selected-tool");
-                    state_laser
-                        .borrow_mut()
-                        .set_machine_mode(MachineMode::Laser2D);
+                    {
+                        let mut st = state_laser.borrow_mut();
+                        let current_dia = st.tool_settings.tool_diameter;
+                        if current_dia > 0.1 {
+                            saved_cnc_dia.set(current_dia);
+                        }
+                        st.set_machine_mode(MachineMode::Laser2D);
+                        st.set_tool_diameter(0.1);
+                    }
                     for callback in refresh_cb.borrow().iter() {
                         callback();
                     }
@@ -380,10 +393,17 @@ impl DesignerToolbox {
         {
             let state_cnc = state.clone();
             let refresh_cb = refresh_callbacks.clone();
+            let saved_cnc_dia = saved_cnc_tool_dia.clone();
             cnc_btn.connect_toggled(move |tb| {
                 if tb.is_active() {
                     tb.add_css_class("selected-tool");
-                    state_cnc.borrow_mut().set_machine_mode(MachineMode::Cnc3D);
+                    {
+                        let mut st = state_cnc.borrow_mut();
+                        st.set_machine_mode(MachineMode::Cnc3D);
+                        if st.tool_settings.tool_diameter <= 0.1 {
+                            st.set_tool_diameter(saved_cnc_dia.get());
+                        }
+                    }
                     for callback in refresh_cb.borrow().iter() {
                         callback();
                     }
@@ -893,6 +913,13 @@ impl DesignerToolbox {
                     Rc::new(move || {
                         let machine_mode = state.borrow().machine_mode();
 
+                        // Ocultar el diámetro de herramienta en modo Láser
+                        let hide_row =
+                            label_text == "Tool Dia" && machine_mode == MachineMode::Laser2D;
+                        label.set_visible(!hide_row);
+                        entry.set_visible(!hide_row);
+                        units_label.set_visible(!hide_row);
+
                         // Update the displayed label depending on current machine mode
                         let display_label = match (label_text.as_str(), machine_mode) {
                             ("Feed", MachineMode::Laser2D) => t!("Laser Speed"),
@@ -901,7 +928,6 @@ impl DesignerToolbox {
                             ("Speed", MachineMode::Cnc3D) => t!("Spindle Speed"),
                             ("Step Down", MachineMode::Laser2D) => t!("Passes"),
                             ("Step Down", MachineMode::Cnc3D) => t!("Step Down"),
-                            ("Tool Dia", MachineMode::Laser2D) => t!("Laser Width"),
                             ("Tool Dia", MachineMode::Cnc3D) => t!("Tool Dia"),
                             _ => label_text.clone(),
                         };

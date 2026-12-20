@@ -103,11 +103,9 @@ impl SettingsWindow {
 
     fn setup_pages(&self) {
         self.add_page(SettingsCategory::General, &t!("General"));
-        self.add_page(SettingsCategory::Controller, &t!("Controller"));
         self.add_page(SettingsCategory::Machine, &t!("Machine"));
         self.add_page(SettingsCategory::UserInterface, &t!("User Interface"));
         self.add_page(SettingsCategory::FileProcessing, &t!("File Processing"));
-        self.add_page(SettingsCategory::KeyboardShortcuts, &t!("Shortcuts"));
         self.add_page(SettingsCategory::Advanced, &t!("Advanced"));
     }
 

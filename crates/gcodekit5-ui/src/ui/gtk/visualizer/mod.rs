@@ -346,8 +346,7 @@ impl GcodeVisualizer {
 
         for cmd in commands {
             match cmd {
-                gcodekit5_visualizer::visualizer::GCodeCommand::Move { from, to, .. }
-                | gcodekit5_visualizer::visualizer::GCodeCommand::Arc { from, to, .. } => {
+                gcodekit5_visualizer::visualizer::GCodeCommand::Move { from, to, .. } => {
                     let dx = to.x - from.x;
                     let dy = to.y - from.y;
                     let dz = to.z - from.z;
@@ -357,6 +356,34 @@ impl GcodeVisualizer {
                     for s in 1..=steps {
                         let t = s as f32 / steps as f32;
                         preview_points.push((from.x + dx * t, from.y + dy * t, from.z + dz * t));
+                    }
+                }
+                gcodekit5_visualizer::visualizer::GCodeCommand::Arc {
+                    from,
+                    to,
+                    center,
+                    clockwise,
+                    ..
+                } => {
+                    let center_xy = (center.x as f64, center.y as f64);
+                    if let Some(sweep) = gcodekit5_visualizer::gcode::arc::arc_sweep(
+                        center_xy,
+                        (from.x as f64, from.y as f64),
+                        (to.x as f64, to.y as f64),
+                        *clockwise,
+                    ) {
+                        let arc_len = (sweep.radius * sweep.sweep.abs()) as f32;
+                        let dz = to.z - from.z;
+                        let distance = (arc_len * arc_len + dz * dz).sqrt();
+                        let steps = ((distance / 3.0).ceil() as usize).clamp(4, 128);
+
+                        for s in 1..=steps {
+                            let t = s as f64 / steps as f64;
+                            let (x, y) = sweep.point_at(center_xy, t);
+                            preview_points.push((x as f32, y as f32, from.z + dz * t as f32));
+                        }
+                    } else {
+                        preview_points.push((to.x, to.y, to.z));
                     }
                 }
                 gcodekit5_visualizer::visualizer::GCodeCommand::Dwell { pos, duration } => {

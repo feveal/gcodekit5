@@ -291,8 +291,8 @@ pub fn generate_tool_marker_data_with_color(color: [f32; 4]) -> Vec<f32> {
     // Base at Z=10.0
 
     let tip = Point3D::new(0.0, 0.0, 0.0);
-    let height = 10.0;
-    let radius = 1.5;
+    let height = 15.0;
+    let radius = 2.5;
     let base_center = Point3D::new(0.0, 0.0, height);
 
     let segments = 16; // More segments for smoother cone
